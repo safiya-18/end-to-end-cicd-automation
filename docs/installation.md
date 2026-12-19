@@ -14,9 +14,14 @@
    ```
    > **Never commit `.env` to Git.** It is already listed in `.gitignore`.
 
-3. *(Coming in Phase 2)* Install Node.js dependencies and run tests:
+3. Install Node.js dependencies, run lint, and run tests:
    ```powershell
    npm install
+   npm run lint
    npm test
    ```
-4. *(Coming in Phase 3–4)* Start the containerized app and local Jenkins controller with Docker Compose.
+4. Start the local API server (`http://localhost:3000` by default):
+   ```powershell
+   npm start
+   ```
+5. *(Coming in Phase 3–4)* Start the containerized app and local Jenkins controller with Docker Compose.

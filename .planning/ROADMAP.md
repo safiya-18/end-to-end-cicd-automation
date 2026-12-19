@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] **Phase 1: Foundation & Standards** — Git setup, GSD `.planning/`, repo config, and baseline documentation.
-- [ ] **Phase 2: Node.js App & Automated Testing** — Modular Node.js API, error handling, linting, unit & integration tests.
+- [x] **Phase 2: Node.js App & Automated Testing** — Modular Node.js API, error handling, linting, unit & integration tests.
 - [ ] **Phase 3: Containerization with Docker** — Multi-stage `Dockerfile`, `.dockerignore`, `docker-compose.yml`, container health verification.
 - [ ] **Phase 4: Jenkins & GitHub CI Integration** — Jenkins-in-Docker setup, GitHub integration, and `Jenkinsfile` CI stages.
 - [ ] **Phase 5: Automated Deployment & Verification** — CD deployment stage in `Jenkinsfile`, automated smoke/health checks.

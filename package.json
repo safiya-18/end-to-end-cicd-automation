@@ -1,0 +1,20 @@
+{
+  "name": "end-to-end-cicd-automation",
+  "version": "0.1.0",
+  "description": "End-to-End CI/CD Automation Platform learning project using Node.js, GitHub, Jenkins, and Docker",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test tests/unit/*.test.js tests/integration/*.test.js",
+    "lint": "eslint ."
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}
