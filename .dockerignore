@@ -1,0 +1,19 @@
+# Version control
+.git/
+.gitignore
+
+# Dependencies (installed cleanly inside container via npm ci --omit=dev)
+node_modules/
+
+# Environment & secrets (never bake .env files into images)
+.env*
+
+# Logs & test artifacts
+npm-debug.log*
+coverage/
+
+# Documentation, planning, and tests (not needed at runtime)
+.planning/
+docs/
+tests/
+*.md
