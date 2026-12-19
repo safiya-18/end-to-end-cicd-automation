@@ -16,6 +16,11 @@ Examples:
 - `test(app): add integration tests for health route`
 - `ci(jenkins): add docker build stage`
 
+## Daily Commands (Windows & Linux)
+- `npm start` — Starts the API server (loads `.env` if present)
+- `npm run lint` — Runs ESLint across all JavaScript files
+- `npm test` — Runs unit and integration tests via `node --test`
+
 ## Engineering Standards
 - Keep modules small, focused, and easy to read.
 - Never hardcode secrets, tokens, or passwords.

@@ -20,8 +20,11 @@ flowchart LR
     Deploy -->|"Stage 6"| Verify["Health Check (/health)"]
 ```
 
-## Planned Components
-- `src/` — Modular Node.js HTTP service (`Phase 2`)
-- `tests/` — Unit and integration test suites (`Phase 2`)
+## Implemented & Planned Components
+- `src/config/env.js` — Validates `PORT` and reads environment variables (`Phase 2`)
+- `src/middleware/errorHandler.js` — Centralized JSON response, `404`, `405`, and `500` error handling (`Phase 2`)
+- `src/routes/health.js` & `src/routes/info.js` — `GET /health` and `GET /api/info` handlers (`Phase 2`)
+- `src/app.js` & `src/server.js` — `createApp()` HTTP router factory and graceful-shutdown entrypoint (`Phase 2`)
+- `tests/` — Unit (`node:test`) and live HTTP integration test suites (`Phase 2`)
 - `Dockerfile` & `docker-compose.yml` — Container packaging (`Phase 3`)
 - `jenkins/` & `Jenkinsfile` — Jenkins-in-Docker & Pipeline-as-Code (`Phases 4–5`)
