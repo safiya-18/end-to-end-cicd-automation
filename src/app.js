@@ -22,7 +22,14 @@ export function createApp(config, extraRoutes = {}) {
   return http.createServer(async (req, res) => {
     try {
       // Parse pathname cleanly, ignoring any query string (e.g., /health?verbose=1)
-      const url = new URL(req.url || "/", "http://localhost");
+      let url;
+      try {
+        url = new URL(req.url || "/", "http://localhost");
+      } catch {
+        const err = new Error("Invalid request URL");
+        err.statusCode = 400;
+        throw err;
+      }
       const routeMethods = routes[url.pathname];
 
       if (!routeMethods) {

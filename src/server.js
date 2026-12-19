@@ -18,6 +18,8 @@ function shutdown(signal) {
   server.close(() => {
     process.exit(0);
   });
+  // Close idle keep-alive sockets immediately while letting active requests finish
+  server.closeIdleConnections?.();
 }
 
 process.on("SIGINT", () => shutdown("SIGINT"));

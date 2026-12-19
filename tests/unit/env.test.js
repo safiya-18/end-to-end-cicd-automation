@@ -24,7 +24,9 @@ describe("loadConfig", () => {
     assert.equal(config.appVersion, "1.2.3");
   });
 
-  it("throws an error for non-numeric or out-of-range PORT", () => {
+  it("throws an error for non-numeric, empty, or out-of-range PORT", () => {
+    assert.throws(() => loadConfig({ PORT: "" }), /Invalid PORT/);
+    assert.throws(() => loadConfig({ PORT: "   " }), /Invalid PORT/);
     assert.throws(() => loadConfig({ PORT: "abc" }), /Invalid PORT/);
     assert.throws(() => loadConfig({ PORT: "0" }), /Invalid PORT/);
     assert.throws(() => loadConfig({ PORT: "70000" }), /Invalid PORT/);

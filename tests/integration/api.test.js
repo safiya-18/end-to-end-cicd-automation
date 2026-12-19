@@ -1,3 +1,4 @@
+import http from "node:http";
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../../src/app.js";
@@ -72,6 +73,35 @@ describe("HTTP API integration", () => {
 
     const data = await res.json();
     assert.equal(data.error, "Method Not Allowed");
+  });
+
+  it("GET /health?verbose=1 ignores query strings and returns 200", async () => {
+    const res = await fetch(`${baseUrl}/health?verbose=1`);
+    assert.equal(res.status, 200);
+
+    const data = await res.json();
+    assert.equal(data.status, "ok");
+  });
+
+  it("returns 400 JSON for malformed request URLs", async () => {
+    const port = server.address().port;
+    const response = await new Promise((resolve, reject) => {
+      const req = http.request(
+        { hostname: "127.0.0.1", port, method: "GET", path: "http://[" },
+        (res) => {
+          let body = "";
+          res.on("data", (chunk) => {
+            body += chunk;
+          });
+          res.on("end", () => resolve({ status: res.statusCode, body: JSON.parse(body) }));
+        }
+      );
+      req.on("error", reject);
+      req.end();
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.error, "Invalid request URL");
   });
 
   it("returns 500 JSON when a route throws an unexpected error", async () => {

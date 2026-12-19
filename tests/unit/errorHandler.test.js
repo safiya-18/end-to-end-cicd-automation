@@ -48,4 +48,16 @@ describe("handleError", () => {
     const parsed = JSON.parse(res.body);
     assert.equal(parsed.error, "Bad input");
   });
+
+  it("does not write again if response has already ended", () => {
+    const res = createMockRes();
+    res.writableEnded = true;
+    const err = new Error("Late error");
+    err.statusCode = 400;
+
+    handleError(err, res, "development");
+
+    assert.equal(res.statusCode, null);
+    assert.equal(res.body, "");
+  });
 });
