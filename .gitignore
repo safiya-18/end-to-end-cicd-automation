@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# Test & Coverage outputs
+coverage/
+test-results/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Jenkins local data (if mounted locally)
+jenkins_home/

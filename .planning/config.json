@@ -1,0 +1,10 @@
+{
+  "project_name": "End-to-End CI/CD Automation Platform",
+  "workflow": {
+    "mode": "interactive",
+    "commit_docs": true
+  },
+  "graphify": {
+    "enabled": true
+  }
+}
