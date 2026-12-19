@@ -21,6 +21,14 @@ Examples:
 - `npm run lint` — Runs ESLint across all JavaScript files
 - `npm test` — Runs unit and integration tests via `node --test`
 
+## Docker Commands
+- `docker build -t cicd-automation-api:local .` — Build the production image locally
+- `docker compose up -d --build` — Build (if needed) and start the `api` container in the background
+- `docker compose ps` — Check container status and `(healthy)` health check state
+- `docker compose logs -f api` — Stream container logs
+- `docker compose exec api id` — Verify the container runs as non-root `uid=1000(node)`
+- `docker compose down` — Stop and remove the container and default Compose network
+
 ## Engineering Standards
 - Keep modules small, focused, and easy to read.
 - Never hardcode secrets, tokens, or passwords.

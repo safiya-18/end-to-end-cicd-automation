@@ -26,5 +26,12 @@ flowchart LR
 - `src/routes/health.js` & `src/routes/info.js` — `GET /health` and `GET /api/info` handlers (`Phase 2`)
 - `src/app.js` & `src/server.js` — `createApp()` HTTP router factory and graceful-shutdown entrypoint (`Phase 2`)
 - `tests/` — Unit (`node:test`) and live HTTP integration test suites (`Phase 2`)
-- `Dockerfile` & `docker-compose.yml` — Container packaging (`Phase 3`)
+- `Dockerfile`, `.dockerignore`, & `docker-compose.yml` — Single-stage `node:24-alpine` production container (`Phase 3`)
 - `jenkins/` & `Jenkinsfile` — Jenkins-in-Docker & Pipeline-as-Code (`Phases 4–5`)
+
+## Container Architecture (Phase 3)
+- **Base Image:** `node:24-alpine` (lightweight Linux image matching local Node 24).
+- **Build Context (`.dockerignore`):** Excludes `.git/`, `node_modules/`, `.env*`, `docs/`, `tests/`, and `.planning/` so only `package*.json` and `src/` enter the image.
+- **Port Mapping:** `${HOST_PORT:-3000}:3000` maps the configurable host port to the fixed internal container port `3000`.
+- **Non-Root Execution:** Runs as the built-in `node` user (`uid=1000`) rather than `root`.
+- **Health Check:** Uses Node's built-in `fetch()` against `http://127.0.0.1:3000/health` every 30s (`HEALTHCHECK`), avoiding extra OS packages like `curl`.

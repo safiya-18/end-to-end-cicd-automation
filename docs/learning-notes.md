@@ -27,3 +27,17 @@ A beginner-friendly journal of DevOps concepts encountered in this project.
   HTTP/1.1 keeps TCP connections open for reuse. Calling `server.closeIdleConnections()` during shutdown closes unused sockets immediately so Docker containers stop quickly without cutting off active requests.
 - **Dependency Major Versions (ESLint `9.39.5` vs `10.17.0`):**
   `eslint@9.39.5` is the final 9.x maintenance release (now deprecated in favor of `10.17.0`). Since it has 0 vulnerabilities and is only a devDependency, keeping 9.x avoids an unnecessary major-version upgrade during Phase 2.
+
+## Phase 3: Docker Containerization
+- **Images vs. Containers:**
+  An **image** (`Dockerfile` -> `docker build`) is a read-only blueprint of your app and runtime. A **container** (`docker compose up`) is a live running instance of that blueprint.
+- **Image Layers & Caching:**
+  Each instruction in a `Dockerfile` (`FROM`, `COPY`, `RUN`) creates a cached layer. By copying `package.json` and `package-lock.json` and running `npm ci --omit=dev` *before* `COPY src ./src`, Docker reuses the dependency layer whenever only your code changes.
+- **Why `.dockerignore`?**
+  Just like `.gitignore` protects GitHub, `.dockerignore` stops `.git/`, `node_modules/`, `.env*`, and `docs/` from being sent to Docker during `docker build`—keeping images small and preventing secrets from leaking into image layers.
+- **Why Run as Non-Root (`USER node`)?**
+  By default, processes inside a container run as `root`. Switching to `USER node` (`uid=1000`) follows the principle of least privilege: if the app were ever compromised, the attacker does not have root access inside the container.
+- **Why Separate `HOST_PORT` from Container `PORT`?**
+  Keeping `PORT=3000` fixed inside the container ensures `EXPOSE 3000` and `HEALTHCHECK` always work, while `${HOST_PORT:-3000}:3000` in `docker-compose.yml` lets you change the port on your laptop without touching the container config.
+- **How `HEALTHCHECK` Works Without `curl`:**
+  Alpine Linux is minimal and does not include `curl`. Using `node -e "fetch('http://127.0.0.1:3000/health')..."` leverages Node's built-in HTTP client so Docker knows when the API is genuinely ready (`healthy`).
