@@ -42,7 +42,6 @@ pipeline {
         IMAGE_TAG = "cicd-automation-api:ci-${env.BUILD_NUMBER}"
         COMPOSE_PROJECT = 'cicd-app'
         HOST_PORT = "${env.HOST_PORT ?: '3000'}"
-        DEPLOY_ATTEMPTED = 'false'
     }
 
     stages {
@@ -105,6 +104,7 @@ pipeline {
                 '''
                 script {
                     env.DEPLOY_ATTEMPTED = 'true'
+                    echo "DEPLOY_ATTEMPTED set to '${env.DEPLOY_ATTEMPTED}' before starting Compose deployment."
                 }
                 sh "docker compose -p ${COMPOSE_PROJECT} up -d --no-build --remove-orphans"
             }
@@ -127,8 +127,9 @@ pipeline {
         }
         failure {
             script {
-                echo "CI/CD pipeline failed for build #${BUILD_NUMBER}."
-                if (env.DEPLOY_ATTEMPTED == 'true') {
+                def deployAttempted = (env.DEPLOY_ATTEMPTED == 'true')
+                echo "CI/CD pipeline failed for build #${BUILD_NUMBER} (DEPLOY_ATTEMPTED=${deployAttempted})."
+                if (deployAttempted) {
                     echo "Deployment or verification failed — initiating rollback..."
                     def hasPrevious = sh(
                         script: "docker image inspect ${APP_IMAGE}:previous >/dev/null 2>&1",
