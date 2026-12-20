@@ -113,6 +113,7 @@ pipeline {
         stage('Post-Deploy Verification') {
             steps {
                 verifyDeployment(env.COMPOSE_PROJECT, env.HOST_PORT)
+                sh 'echo "SIMULATED FAILURE: post-deploy verification failed"; exit 1'
             }
         }
     }
