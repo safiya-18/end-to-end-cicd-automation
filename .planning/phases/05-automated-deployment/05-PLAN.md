@@ -1,7 +1,7 @@
 # Phase 5 Plan: Automated Deployment & Verification
 
-- **Current Branch:** `main` (`08fe8dc`, synced with `origin/main`)
-- **Target Branch:** `feat/automated-deployment` *(not yet created — will be branched from `main` after plan approval)*
+- **Current Branch:** `feat/automated-deployment` (branched from `main` at `08fe8dc`)
+- **Status:** Tasks 1–4 implemented and verified (Builds #5 & #6); awaiting final review before commit & PR into `main`
 - **Goal:** Extend the declarative `Jenkinsfile` from CI-only to full **CI/CD**—automatically deploying the verified Docker image via Docker Compose, running post-deployment health & endpoint smoke checks, and rolling back cleanly if deployment verification fails.
 - **Scope Boundary:** Preserve Phase 1–4 behavior (`src/`, `tests/`, `Dockerfile`, and existing CI stages remain intact). No Kubernetes, cloud registries, or unnecessary infrastructure.
 
@@ -36,7 +36,7 @@ Phase 5 CD Stages
 3. **Exact Tested Artifact (`--no-build`):** Jenkins tags the exact `ci-${BUILD_NUMBER}` image as `latest` and deploys with `--no-build`, preventing drift between tested and deployed code.
 4. **Deterministic Container Lifecycle (`-p cicd-app --remove-orphans`):** Replaces the same container cleanly without leaving stale containers or port conflicts.
 5. **Failure Transparency:** Rollback restores service availability while keeping the Jenkins build status as `FAILURE`, and `post { cleanup }` removes temporary `ci-${BUILD_NUMBER}` tags without masking errors.
-6. **Least Privilege & Zero Secrets:** The deployed container runs as non-root `USER node` (`uid=1000`) in `NODE_ENV=production` with no secrets in `Jenkinsfile` or Compose.
+6. **Non-root Application & Zero Secrets:** The deployed container runs as non-root `USER node` (`uid=1000`) in `NODE_ENV=production`, with no secrets stored in the `Jenkinsfile` or Compose configuration.
 
 ### Beginner-Friendly Architectural Decisions
 1. **Why add `image: cicd-automation-api:latest` to `docker-compose.yml`?**
@@ -54,24 +54,19 @@ Phase 5 CD Stages
 
 ## 2. Task Breakdown & Dependencies
 
-1. **Task 1 — Branch & Compose Prerequisite Check:**
-   - Create `feat/automated-deployment` from `main`.
-   - Verify `docker compose version` inside `jenkins-jenkins-1` (add `docker-compose-plugin` to `jenkins/Dockerfile` only if missing).
-   - Add `image: cicd-automation-api:latest` to `docker-compose.yml` and validate with `docker compose config`.
-2. **Task 2 — Extend `Jenkinsfile` with CD, Smoke Verification & Rollback *(depends on Task 1)*:**
-   - Add `Deploy` stage (backup `:previous`, tag `:latest`, `docker compose -p cicd-app up -d --no-build --remove-orphans`).
-   - Add `Post-Deploy Verification` stage (wait for Docker `healthy` status + verify `GET /health` and `GET /api/info` return `200 OK`).
-   - Implement rollback logic on deploy/verify failure and clean up temporary `ci-${BUILD_NUMBER}` tag in `post { cleanup }`.
-3. **Task 3 — End-to-End CI/CD & Rollback Verification *(depends on Task 2)*:**
-   - Push `feat/automated-deployment` (with approval) and trigger Jenkins build #1 (happy path) so `cicd-automation-api:latest` is live and healthy.
-   - Verify all CI + CD stages pass, container is `(healthy)`, and `/health` + `/api/info` return `200 OK` on `http://localhost:3000`.
-   - **Rollback Verification Test:** Safely simulate a post-deploy verification failure (without breaking `main`), trigger a Jenkins build, and confirm:
-     1. Rollback triggers and restores `cicd-automation-api:previous` as `:latest`.
-     2. `cicd-app-api-1` restarts and passes post-rollback `/health` verification (`healthy` + `200 OK`).
-     3. The Jenkins build itself is still marked `FAILURE` (rollback does not mask the failure).
-     4. Revert the temporary failure simulation and re-run a clean passing build.
-4. **Task 4 — Documentation & GSD Updates *(depends on Task 3)*:**
-   - Update `README.md`, `docs/architecture.md`, `docs/development.md`, `docs/installation.md`, `docs/learning-notes.md`, `.planning/STATE.md`, and `.planning/ROADMAP.md`.
+1. [x] **Task 1 — Branch & Compose Prerequisite Check:**
+   - Created `feat/automated-deployment` from `main`.
+   - Installed `docker-compose-plugin` (`v5.8.1`) in `jenkins/Dockerfile`.
+   - Added `image: cicd-automation-api:latest` to `docker-compose.yml` and validated with `docker compose config`.
+2. [x] **Task 2 — Extend `Jenkinsfile` with CD, Smoke Verification & Rollback *(depends on Task 1)*:**
+   - Added `Deploy` stage (backup `:previous`, tag `:latest`, set `DEPLOY_ATTEMPTED=true`, `docker compose -p cicd-app up -d --no-build --remove-orphans`).
+   - Added `Post-Deploy Verification` stage (`verifyDeployment` helper: 45s health poll + `HTTP 200` on `/health` and `/api/info`).
+   - Implemented scoped rollback in `post { failure }` and temporary CI tag cleanup in `post { cleanup }`.
+3. [x] **Task 3 — End-to-End CI/CD & Rollback Verification *(depends on Task 2)*:**
+   - Verified happy-path CI/CD in Build #2 and Build #6 (`SUCCESS`, `cicd-app-api-1` `(healthy)`, `/health` & `/api/info` `HTTP 200`).
+   - Verified controlled rollback in Build #5 (`FAILURE` preserved, `:previous` restored as `:latest`, container `(healthy)`).
+4. [x] **Task 4 — Documentation & Security Review *(depends on Task 3)*:**
+   - Updated `README.md`, `docs/architecture.md`, `docs/development.md`, `docs/installation.md`, `docs/learning-notes.md`, `.planning/STATE.md`, and created `docs/reviews/phase-5-security-review.md`.
 
 ---
 
