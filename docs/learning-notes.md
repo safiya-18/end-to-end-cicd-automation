@@ -41,3 +41,15 @@ A beginner-friendly journal of DevOps concepts encountered in this project.
   Keeping `PORT=3000` fixed inside the container ensures `EXPOSE 3000` and `HEALTHCHECK` always work, while `${HOST_PORT:-3000}:3000` in `docker-compose.yml` lets you change the port on your laptop without touching the container config.
 - **How `HEALTHCHECK` Works Without `curl`:**
   Alpine Linux is minimal and does not include `curl`. Using `node -e "fetch('http://127.0.0.1:3000/health')..."` leverages Node's built-in HTTP client so Docker knows when the API is genuinely ready (`healthy`).
+
+## Phase 4: Jenkins & GitHub CI Integration
+- **Why Run Jenkins in Docker with a Named Volume (`jenkins_home`)?**
+  Running Jenkins in a container keeps Windows clean, while the `jenkins_home` volume ensures your installed plugins, jobs, and credentials survive `docker compose down`.
+- **Why Cap JVM Memory (`-Xmx768m`) and Executors (`1`)?**
+  Java can otherwise claim too much RAM inside a ~2.76 GiB Docker Desktop VM. Limiting Jenkins to `1` executor prevents parallel builds from running `npm ci` and `docker build` at the same time.
+- **How Docker-outside-of-Docker (`/var/run/docker.sock`) Works & Its Risk:**
+  Mounting `/var/run/docker.sock` lets `docker build` inside Jenkins talk to the host Docker Desktop daemon instead of running a second Docker daemon inside Jenkins. Using `group_add` avoids unsafe `chmod 777`, but remember: socket access gives Jenkins broad host-Docker privileges (for local learning only).
+- **Why `Jenkinsfile` (Pipeline-as-Code) + `post { cleanup }`?**
+  Storing the pipeline stages in `Jenkinsfile` versions CI alongside your code. Removing `cicd-automation-api:ci-${BUILD_NUMBER}` in `post { cleanup }` with `|| true` keeps disk usage low without hiding an earlier test or lint failure.
+- **Observed Build #1 Notes:**
+  Build #1 succeeded on `feat/jenkins-ci` (`1afd56d`: lint passed, 13/13 tests passed, Docker build passed, CI image cleaned up). Remaining non-blocking warnings to note: Jenkins Git tool configuration notice and Docker's legacy builder deprecation notice (BuildKit is recommended for future builds).

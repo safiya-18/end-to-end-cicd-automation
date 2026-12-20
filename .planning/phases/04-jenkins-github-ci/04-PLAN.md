@@ -54,18 +54,20 @@ Jenkins Controller Container (jenkins/docker-compose.yml)
 
 ## 4. Task Breakdown & Dependencies
 
-1. **Task 1 — Branch & Jenkins Container Setup:**
+1. [x] **Task 1 — Branch & Jenkins Container Setup:**
    - Create `feat/jenkins-ci` from `main`.
-   - Create `jenkins/Dockerfile`, `jenkins/docker-compose.yml`, and `jenkins/README.md` (with `jenkins_home` volume and `JAVA_OPTS` memory cap).
+   - Create `jenkins/Dockerfile`, `jenkins/docker-compose.yml`, and `jenkins/README.md` (with `jenkins_home` volume, `1` executor, safe `group_add`, and `JAVA_OPTS` memory cap).
    - Verify `docker compose -f jenkins/docker-compose.yml config`.
-2. **Task 2 — Start Jenkins & Complete Initial Setup *(depends on Task 1)*:**
-   - Start Jenkins (`docker compose -f jenkins/docker-compose.yml up -d --build`), unlock with initial admin password, install suggested plugins + GitHub plugin, and verify `node -v` and `docker --version` inside the container.
-3. **Task 3 — Create Declarative `Jenkinsfile` *(depends on Task 1)*:**
+2. [x] **Task 2 — Start Jenkins & Complete Initial Setup *(depends on Task 1)*:**
+   - Start Jenkins (`docker compose -f jenkins/docker-compose.yml up -d --build`), unlock with initial admin password, install suggested plugins + GitHub plugin, and verify `node -v` (`v24.24.0`), `npm -v` (`11.21.3`), `docker --version` (`29.10.2`), and `docker info` inside the container.
+3. [x] **Task 3 — Create Declarative `Jenkinsfile` *(depends on Task 1)*:**
    - Add `Jenkinsfile` at repository root with all 6 CI stages + `post` cleanup/reporting.
-4. **Task 4 — Configure GitHub Pipeline Job & Verify CI Run *(depends on Tasks 2 & 3)*:**
-   - Create a Pipeline job in Jenkins pointing to `https://github.com/safiya-18/end-to-end-cicd-automation.git` (or local/branch `feat/jenkins-ci`), trigger a build, and verify all stages pass (`Checkout -> Install -> Lint -> Test -> Docker Build`).
-5. **Task 5 — Documentation & GSD Updates *(depends on Task 4)*:**
-   - Update `README.md`, `docs/architecture.md`, `docs/installation.md`, `docs/development.md`, `docs/learning-notes.md`, `.planning/STATE.md`, and `.planning/ROADMAP.md`.
+4. [x] **Task 4 — Configure GitHub Pipeline Job & Verify CI Run *(depends on Tasks 2 & 3)*:**
+   - Created Pipeline job `end-to-end-cicd-automation` pointing to `https://github.com/safiya-18/end-to-end-cicd-automation.git` (`*/feat/jenkins-ci`).
+   - Verified Build #1 `SUCCESS` on commit `1afd56d` (all 6 stages passed, 13/13 tests passed, lint passed, Docker build passed, temporary CI image removed).
+   - *Remaining non-blocking warnings:* Jenkins Git tool configuration notice and Docker legacy builder deprecation notice.
+5. [x] **Task 5 — Documentation & GSD Updates *(depends on Task 4)*:**
+   - Updated `README.md`, `docs/architecture.md`, `docs/installation.md`, `docs/development.md`, `docs/learning-notes.md`, `.planning/STATE.md`, `.planning/ROADMAP.md`, and `04-PLAN.md`.
 
 ---
 

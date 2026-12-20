@@ -45,8 +45,17 @@ docker compose down
    npm start
    ```
 
+## Quick Start (Jenkins CI Controller)
+See [jenkins/README.md](jenkins/README.md) for full setup details.
+```powershell
+docker compose -f jenkins/docker-compose.yml up -d --build
+```
+- Web UI: `http://localhost:8080` (Pipeline job `end-to-end-cicd-automation` runs `Jenkinsfile`)
+- Stop controller (preserves `jenkins_home` volume): `docker compose -f jenkins/docker-compose.yml down`
+
 ## Project Status
 - **Phase 1:** Foundation & Standards *(Complete)*
 - **Phase 2:** Node.js Application & Automated Testing *(Complete)*
-- **Phase 3:** Docker Containerization *(PR #2 open, awaiting review)*
-- **Next:** Phase 4 — Jenkins & GitHub CI Integration
+- **Phase 3:** Docker Containerization *(Complete)*
+- **Phase 4:** Jenkins & GitHub CI Integration *(Complete on `feat/jenkins-ci` — Jenkins Build #1 `SUCCESS`, pending final review & PR)*
+- **Next:** Phase 5 — Automated Deployment & Verification *(Planned, not yet implemented)*
