@@ -29,12 +29,18 @@ Examples:
 - `docker compose exec api id` — Verify the container runs as non-root `uid=1000(node)`
 - `docker compose down` — Stop and remove the container and default Compose network
 
-## Jenkins CI Commands
+## Jenkins CI/CD Commands
 - `docker compose -f jenkins/docker-compose.yml up -d --build` — Start Jenkins controller (`http://localhost:8080`)
 - `docker compose -f jenkins/docker-compose.yml ps` — Check Jenkins container status
 - `docker compose -f jenkins/docker-compose.yml logs -f jenkins` — Stream Jenkins controller logs
 - `docker compose -f jenkins/docker-compose.yml down` — Stop Jenkins (keeps `jenkins_home` volume)
 - **Trigger & Inspect a Build:** Open `http://localhost:8080` → `end-to-end-cicd-automation` → **Build Now** → click the build number → **Console Output**.
+
+## Automated Deployment (`cicd-app`) Commands
+- `docker compose -p cicd-app ps` — Check status and `(healthy)` state of the Jenkins-deployed container (`cicd-app-api-1`)
+- `docker compose -p cicd-app logs -f api` — Stream deployed API logs
+- `docker images cicd-automation-api` — Inspect `:latest` and `:previous` rollback image tags
+- `docker compose -p cicd-app down` — Stop and remove the Jenkins-deployed container and network
 
 ## Engineering Standards
 - Keep modules small, focused, and easy to read.

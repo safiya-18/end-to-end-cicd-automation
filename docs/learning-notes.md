@@ -53,3 +53,13 @@ A beginner-friendly journal of DevOps concepts encountered in this project.
   Storing the pipeline stages in `Jenkinsfile` versions CI alongside your code. Removing `cicd-automation-api:ci-${BUILD_NUMBER}` in `post { cleanup }` with `|| true` keeps disk usage low without hiding an earlier test or lint failure.
 - **Observed Build #1 Notes:**
   Build #1 succeeded on `feat/jenkins-ci` (`1afd56d`: lint passed, 13/13 tests passed, Docker build passed, CI image cleaned up). Remaining non-blocking warnings to note: Jenkins Git tool configuration notice and Docker's legacy builder deprecation notice (BuildKit is recommended for future builds).
+
+## Phase 5: Automated Deployment & Verification
+- **Deploy the Exact Tested Artifact (`--no-build`):**
+  Jenkins runs `npm run lint` and `npm test` against the checked-out source first, then builds `cicd-automation-api:ci-${BUILD_NUMBER}` from that verified source, tags it as `:latest`, and deploys it with `docker compose -p cicd-app up -d --no-build`. This guarantees the running container is built from the exact code that passed CI without rebuilding during deploy.
+- **Why `:latest` and `:previous` Image Tagging?**
+  Before overwriting `:latest`, Jenkins tags the old `:latest` as `:previous`. If the new container fails health checks, Jenkins immediately restores `:previous` -> `:latest` and re-runs Compose without needing an external registry.
+- **Why `DEPLOY_ATTEMPTED` Cannot Live in Declarative `environment {}`:**
+  Jenkins Declarative Pipeline re-applies the top-level `environment { ... }` block when entering `post { ... }`, which would reset a flag back to `'false'`. Leaving `DEPLOY_ATTEMPTED` unset until right before `docker compose up` ensures `post { failure }` reliably knows whether deployment actually started.
+- **Why `host.docker.internal` in Smoke Tests?**
+  Inside the Jenkins container, `localhost` refers to Jenkins itself. On Docker Desktop, `host.docker.internal:3000` routes to the Windows host's published port, testing both the app and the host port mapping end-to-end.

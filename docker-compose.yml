@@ -1,6 +1,7 @@
 services:
   api:
     build: .
+    image: cicd-automation-api:latest
     ports:
       - "${HOST_PORT:-3000}:3000"
     environment:

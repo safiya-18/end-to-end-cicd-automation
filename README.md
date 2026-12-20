@@ -15,6 +15,7 @@ See [docs/architecture.md](docs/architecture.md) for the detailed system diagram
 - [Installation Guide](docs/installation.md) — Prerequisites and local environment setup
 - [Development Guide](docs/development.md) — Branching, commits, testing, and daily workflow
 - [Learning Notes](docs/learning-notes.md) — Plain-English explanations of DevOps concepts
+- [Security Reviews](docs/reviews/phase-5-security-review.md) — Phase 5 security findings & practical hardening
 - [Technical Decision Records (ADRs)](docs/adr/0001-tech-stack.md) — Why we chose each tool
 - [Project Roadmap](.planning/ROADMAP.md) & [Progress State](.planning/STATE.md) — GSD phase tracking
 
@@ -57,5 +58,5 @@ docker compose -f jenkins/docker-compose.yml up -d --build
 - **Phase 1:** Foundation & Standards *(Complete)*
 - **Phase 2:** Node.js Application & Automated Testing *(Complete)*
 - **Phase 3:** Docker Containerization *(Complete)*
-- **Phase 4:** Jenkins & GitHub CI Integration *(Complete on `feat/jenkins-ci` — Jenkins Build #1 `SUCCESS`, pending final review & PR)*
-- **Next:** Phase 5 — Automated Deployment & Verification *(Planned, not yet implemented)*
+- **Phase 4:** Jenkins & GitHub CI Integration *(Complete)*
+- **Phase 5:** Automated Deployment & Verification *(Complete on `feat/automated-deployment` — Build #6 `SUCCESS`, rollback verified in Build #5; pending PR into `main`)*

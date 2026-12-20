@@ -2,8 +2,8 @@
 
 ## Prerequisites
 - **Git** (`2.x+`)
-- **Node.js** (`v20+` LTS or newer; verified on `v24.22.3`) & **npm**
-- **Docker Desktop** (running daemon) & **Docker Compose**
+- **Node.js** (`v20+` LTS or newer; verified locally on `v24.22.3`, and inside Jenkins/API Docker containers on `v24.24.0`) & **npm**
+- **Docker Desktop** (running daemon) & **Docker Compose** (`v5.8.1` verified)
 - **GitHub Account** (for remote repository & pipeline triggers)
 
 ## Local Environment Setup
@@ -56,8 +56,9 @@ Or add `HOST_PORT=8080` to your local `.env` file. Then access the API at `http:
    docker compose -f jenkins/docker-compose.yml exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
    ```
 3. In the browser setup wizard: choose **Install suggested plugins**, verify the **GitHub** plugin is installed, and create your admin user.
-4. Create a **Pipeline** job named `end-to-end-cicd-automation` using **Pipeline script from SCM** (`Git`, repository `https://github.com/safiya-18/end-to-end-cicd-automation.git`, branch `*/feat/jenkins-ci` before merging—use `*/main` only after Phase 4 is merged into `main`, script path `Jenkinsfile`).
-5. Stop Jenkins without losing jobs/plugins (`jenkins_home` volume persists):
+4. Create a **Pipeline** job named `end-to-end-cicd-automation` using **Pipeline script from SCM** (`Git`, repository `https://github.com/safiya-18/end-to-end-cicd-automation.git`, branch `*/feat/automated-deployment` before merging—use `*/main` only after Phase 5 is merged into `main`, script path `Jenkinsfile`).
+5. Ensure no manual `npm start` or other container is occupying host port `3000` before triggering **Build Now**, because Jenkins deploys `cicd-app-api-1` to port `${HOST_PORT:-3000}:3000`.
+6. Stop Jenkins without losing jobs/plugins (`jenkins_home` volume persists):
    ```powershell
    docker compose -f jenkins/docker-compose.yml down
    ```
