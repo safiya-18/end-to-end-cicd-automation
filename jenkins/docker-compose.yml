@@ -1,0 +1,20 @@
+services:
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${JENKINS_PORT:-8080}:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      # Local learning only: grants Jenkins access to the host Docker daemon
+      - /var/run/docker.sock:/var/run/docker.sock
+    # Safe socket group access without chmod 777 (0 on Docker Desktop WSL2; set DOCKER_GID on Linux)
+    group_add:
+      - "${DOCKER_GID:-0}"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx768m"
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

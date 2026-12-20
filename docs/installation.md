@@ -45,3 +45,20 @@ Inside the container, the API always listens on port `3000` so the Docker `HEALT
 $env:HOST_PORT="8080"; docker compose up -d
 ```
 Or add `HOST_PORT=8080` to your local `.env` file. Then access the API at `http://localhost:8080/health`.
+
+## Jenkins CI Controller Setup (Phase 4)
+1. Start the Jenkins controller (`http://localhost:8080`):
+   ```powershell
+   docker compose -f jenkins/docker-compose.yml up -d --build
+   ```
+2. Retrieve the one-time initial admin password (never commit or store it in repo files):
+   ```powershell
+   docker compose -f jenkins/docker-compose.yml exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+   ```
+3. In the browser setup wizard: choose **Install suggested plugins**, verify the **GitHub** plugin is installed, and create your admin user.
+4. Create a **Pipeline** job named `end-to-end-cicd-automation` using **Pipeline script from SCM** (`Git`, repository `https://github.com/safiya-18/end-to-end-cicd-automation.git`, branch `*/feat/jenkins-ci` before merging—use `*/main` only after Phase 4 is merged into `main`, script path `Jenkinsfile`).
+5. Stop Jenkins without losing jobs/plugins (`jenkins_home` volume persists):
+   ```powershell
+   docker compose -f jenkins/docker-compose.yml down
+   ```
+See [jenkins/README.md](../jenkins/README.md) for security notes on `/var/run/docker.sock` and troubleshooting.
